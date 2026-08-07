@@ -84,12 +84,49 @@
     position:absolute;left:50%;translate:-50% 0;white-space:nowrap;
     letter-spacing:.14em;text-transform:uppercase;
   }
-  .cap.t{top:27%;font-size:7.5cqw;color:rgba(190,236,255,.7)}
-  .cap.b{bottom:22%;font-size:5.6cqw;color:rgba(159,228,255,.42)}
+  .cap.t{top:24%;font-size:7.5cqw;color:rgba(190,236,255,.7)}
+  .cap.b{display:none}
+
+  /* 值弧：沿刻度从起点填充到当前值——豪华数字仪表的招牌元素 */
+  .arc-track{fill:none;stroke:rgba(150,215,245,.08);stroke-width:3.4;stroke-linecap:round}
+  .arc-val{
+    fill:none;stroke:var(--glow);stroke-width:3.4;stroke-linecap:round;
+    filter:drop-shadow(0 0 1.6px rgba(150,215,255,.7));
+    transition:stroke-dasharray 1.1s cubic-bezier(.4,.05,.2,1);
+  }
+  .arc-val.hot{stroke:var(--warn);filter:drop-shadow(0 0 1.6px rgba(255,90,43,.7))}
+  .gauge.sm .arc-track,.gauge.sm .arc-val{stroke-width:4}
+
+  /* 数字读数：底部缺口，分隔线 + 数字（严格居中），单位挂数字右侧基线 */
+  .readout{
+    position:absolute;left:50%;bottom:14%;translate:-50% 0;
+    display:flex;flex-direction:column;align-items:center;gap:1.6cqw;
+    padding:0;white-space:nowrap;line-height:1;pointer-events:none;text-align:center;
+  }
+  /* 分区刻线：居中短细线、两端渐隐 */
+  .readout::before{
+    content:"";width:24%;height:1px;border-radius:1px;
+    background:linear-gradient(90deg,rgba(150,215,255,0),rgba(150,215,255,.45),rgba(150,215,255,0));
+  }
+  /* .num 以数字为中心，单位绝对定位到右侧，不影响数字居中 */
+  .readout .num{position:relative;display:inline-block}
+  .readout b{
+    display:block;font-size:12cqw;font-weight:300;color:#f4fcff;letter-spacing:0;
+    font-variant-numeric:tabular-nums;text-shadow:0 0 1.6cqw rgba(150,215,255,.5);
+  }
+  .readout i{
+    position:absolute;left:100%;bottom:.4cqw;margin-left:1cqw;
+    font-size:3.2cqw;font-style:normal;font-weight:600;
+    color:rgba(190,228,255,.82);letter-spacing:.06em;text-transform:uppercase;
+  }
+
   .gauge.sm .ring{inset:6%;border-width:2cqw}
-  .gauge.sm .cap.t{top:25%;font-size:11cqw}
-  .gauge.sm .cap.b{display:none}
+  .gauge.sm .cap.t{top:22%;font-size:11cqw}
   .gauge.sm .needle{height:36%}
+  .gauge.sm .readout{bottom:12%;gap:1.8cqw}
+  .gauge.sm .readout::before{width:30%}
+  .gauge.sm .readout b{font-size:15cqw}
+  .gauge.sm .readout i{font-size:4.2cqw;bottom:.6cqw;margin-left:1.3cqw}
 
   /* ── 中央车速表：双环 + 贯穿式指针 ── */
   .main{z-index:3}
@@ -106,61 +143,60 @@
     box-shadow:inset 0 0 8cqw rgba(0,0,0,.92), 0 0 3cqw rgba(120,210,255,.25);
   }
   .main .needle{
-    width:2.2cqw;height:44%;transform-origin:50% 50%;translate:-50% -50%;
-    background:linear-gradient(to top,#eaf7ff 0%,#cfeaff 44%,#fff 52%,#fff 100%);
+    width:2.6cqw;height:40%;transform-origin:50% 100%;translate:-50% -100%;
+    background:linear-gradient(to top,rgba(207,234,255,.15),#cfeaff 30%,#fff);
   }
   .main .hub{width:8%}
-  .main .unit{
-    position:absolute;left:50%;bottom:29%;translate:-50% 0;
-    font-size:3.6cqw;letter-spacing:.34em;color:rgba(159,228,255,.5);
-  }
+  /* 中央车速读数：底部缺口，指针尾部下方，互不遮挡 */
+  .main .readout{bottom:15%;gap:1.4cqw}
+  .main .readout::before{width:20%}
+  .main .readout b{font-size:9cqw;font-weight:300;text-shadow:0 0 2.4cqw rgba(150,215,255,.65)}
+  .main .readout i{font-size:2.4cqw;bottom:.5cqw;margin-left:.9cqw;letter-spacing:.06em}
+  .main .arc-track,.main .arc-val{stroke-width:2.4}
 
   .tick-num{fill:rgba(226,246,255,.92);font-size:11px;text-anchor:middle;dominant-baseline:middle}
   .tick-num.sm{font-size:9px;fill:rgba(200,235,255,.72)}
 
-  /* ── 信息卡 ── */
+  /* ── OBD 实时数据卡 ── */
   .card{
-    position:absolute;translate:-50% -50%;
-    border:.1cqw solid rgba(159,228,255,.3);
-    border-radius:.7cqw;
-    background:linear-gradient(160deg,rgba(8,22,32,.85),rgba(2,7,12,.92));
-    box-shadow:0 0 1.4cqw rgba(120,200,255,.12), inset 0 0 1cqw rgba(0,0,0,.7);
-    padding:.85cqw .95cqw;
+    position:absolute;translate:-50% -50%;width:19.7%;top:67.9%;
+    border:.09cqw solid rgba(159,228,255,.2);
+    border-radius:1cqw;
+    background:linear-gradient(160deg,rgba(11,27,39,.72),rgba(2,7,12,.86));
+    box-shadow:0 .35cqw 1.8cqw rgba(0,0,0,.55), inset 0 0 1.4cqw rgba(120,200,255,.05);
+    padding:1cqw 1.1cqw 1.05cqw;
   }
+  .card.left{left:26.3%}
+  .card.right{left:71.7%}
   .card h4{
-    font-size:1.14cqw;font-weight:400;letter-spacing:.24em;text-align:center;
-    color:rgba(200,240,255,.88);
+    position:relative;text-align:center;text-transform:uppercase;
+    font-size:.9cqw;font-weight:500;letter-spacing:.36em;
+    color:rgba(174,220,255,.62);padding-bottom:.75cqw;margin-bottom:.85cqw;
+  }
+  .card h4::after{
+    content:"";position:absolute;left:50%;bottom:0;translate:-50% 0;width:32%;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(150,215,255,.5),transparent);
+  }
+  .stats3{display:grid;grid-template-columns:repeat(3,1fr)}
+  .stats3 .cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:.5cqw}
+  .stats3 .cell + .cell::before{
+    content:"";position:absolute;left:0;top:14%;height:72%;width:1px;
+    background:linear-gradient(180deg,transparent,rgba(150,215,255,.2),transparent);
+  }
+  .stats3 .val{
+    font-size:2cqw;font-weight:300;line-height:1;color:#f2fbff;
+    font-variant-numeric:tabular-nums;text-shadow:0 0 .9cqw rgba(150,215,255,.4);
+  }
+  .stats3 .val u{
+    font-size:.82cqw;font-weight:600;text-decoration:none;
+    color:rgba(174,220,255,.62);margin-left:.28cqw;
+  }
+  .stats3 .lbl{
+    font-size:.78cqw;letter-spacing:.1em;text-transform:uppercase;
+    color:rgba(174,220,255,.5);
   }
 
-  .tyre{width:19.7%;left:26.3%;top:67.9%}
-  .tyre .car{
-    height:2.6cqw;width:64%;margin:.5cqw auto .45cqw;position:relative;
-    border-top:.1cqw solid rgba(159,228,255,.45);
-    border-left:.1cqw solid rgba(159,228,255,.45);
-    border-radius:1.4cqw 0 0 0;
-  }
-  .tyre .car::before,.tyre .car::after{
-    content:"";position:absolute;width:.48cqw;height:1.05cqw;border-radius:.18cqw;
-    background:rgba(159,228,255,.7);box-shadow:0 0 .6cqw rgba(159,228,255,.55);
-  }
-  .tyre .car::before{left:-.24cqw;top:.3cqw}
-  .tyre .car::after{right:-.24cqw;top:-.48cqw}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.35cqw;text-align:center}
-  .grid3 dt{font-size:1.05cqw;color:rgba(200,240,255,.72);letter-spacing:.08em}
-  .grid3 dd{font-size:1.14cqw;margin-top:.18cqw;color:#eaf8ff}
-
-  .nav{width:15.8%;left:71.7%;top:67.9%}
-  .nav ul{list-style:none;display:flex;flex-direction:column;gap:.7cqw}
-  .nav li{
-    display:flex;align-items:baseline;gap:.45cqw;
-    font-size:1.05cqw;letter-spacing:.06em;color:rgba(210,244,255,.82);
-  }
-  .nav li .v{font-size:1.6cqw;color:#f2fbff;text-shadow:0 0 .9cqw rgba(159,228,255,.65)}
-  .nav li .u{font-size:.86cqw;color:rgba(159,228,255,.58)}
-  .nav li .s{color:rgba(159,228,255,.66)}
-  .nav svg{width:1.25cqw;height:1.25cqw;flex:none;stroke:rgba(159,228,255,.85);fill:none;stroke-width:1.7;align-self:center}
-
-  /* ── 底部装饰 ── */
+  /* ── 底部装�� ── */
   .wing{
     position:absolute;left:19.1%;top:71.8%;width:61.8%;height:9%;
     overflow:visible;fill:none;
@@ -196,7 +232,7 @@
   }
   .lamps span.on{border-color:var(--warn);color:var(--warn);box-shadow:0 0 .8cqw rgba(255,90,43,.45)}
 
-  /* ── 细小占位标记：模拟原图里那些看不清的微型标签 ── */
+  /* ── 细小���位标记：模拟原图里那些看不清的微型标签 ── */
   .micro{
     position:absolute;translate:-50% -50%;white-space:nowrap;
     font-size:.82cqw;letter-spacing:.2em;line-height:1.45;text-align:center;
@@ -221,28 +257,28 @@
         <div class="inner"></div>
         <div class="needle" id="mainNeedle"></div>
         <div class="hub"></div>
-        <span class="unit">km/h</span>
+        <div class="readout"><span class="num"><b id="mainReadout">142</b><i>km/h</i></span></div>
       </div></div>
     </section>
 
-    <!-- 车辆状态卡 -->
-    <section class="card tyre" aria-label="车辆状态">
-      <h4>胎压</h4>
-      <div class="car" aria-hidden="true"></div>
-      <dl class="grid3">
-        <div><dt>胎压</dt><dd>正常</dd></div>
-        <div><dt>机油</dt><dd>正常</dd></div>
-        <div><dt>电池</dt><dd>78%</dd></div>
-      </dl>
+    <!-- 发动机实时数据（OBD PID） -->
+    <section class="card left" aria-label="发动机实时数据">
+      <h4>Engine · 发动机</h4>
+      <div class="stats3">
+        <div class="cell"><div class="val"><span id="obdThrottle">18</span><u>%</u></div><div class="lbl">节气门</div></div>
+        <div class="cell"><div class="val"><span id="obdLoad">42</span><u>%</u></div><div class="lbl">负荷</div></div>
+        <div class="cell"><div class="val"><span id="obdIntake">34</span><u>°C</u></div><div class="lbl">进气温</div></div>
+      </div>
     </section>
 
-    <!-- 导航 / 辅助驾驶卡 -->
-    <section class="card nav" aria-label="导航与辅助驾驶">
-      <ul>
-        <li><svg viewBox="0 0 24 24"><path d="M9 20V9l6-5v11"/><path d="M9 9 4 13"/></svg>导航<span class="s">直行</span><span class="v">800</span><span class="u">m</span></li>
-        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>限速<span class="v">120</span><span class="u">km/h</span></li>
-        <li><svg viewBox="0 0 24 24"><path d="M4 17h16"/><path d="M6 17V9l6-4 6 4v8"/></svg>自动辅助<span class="s">待命</span></li>
-      </ul>
+    <!-- 供油 / 点火实时数据（OBD PID） -->
+    <section class="card right" aria-label="供油与点火数据">
+      <h4>Fuel · 供油</h4>
+      <div class="stats3">
+        <div class="cell"><div class="val"><span id="obdTrim">+2.0</span><u>%</u></div><div class="lbl">喷油修正</div></div>
+        <div class="cell"><div class="val"><span id="obdTiming">12</span><u>°</u></div><div class="lbl">点火角</div></div>
+        <div class="cell"><div class="val"><span id="obdMaf">6.2</span><u>g/s</u></div><div class="lbl">进气量</div></div>
+      </div>
     </section>
 
     <!-- 底部装饰与读数 -->
@@ -298,24 +334,50 @@
   }
   const angle=(f,start=135,sweep=270)=>start+sweep*f+90;
 
-  /* 坐标系 = .canvas（20:9 舞台内缩后的内容框，宽高比≈1.99）。
+  const polar=(cx,cy,r,deg)=>{const a=deg*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];};
+  function arcPath(r,a0,a1){
+    const[x0,y0]=polar(100,100,r,a0),[x1,y1]=polar(100,100,r,a1);
+    const large=(a1-a0)%360>180?1:0;
+    return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  }
+  function drawArc(svg,{start=135,sweep=270,f=0,redFrom=null}={}){
+    const r=95,d=arcPath(r,start,start+sweep);
+    const track=document.createElementNS(NS,'path');
+    track.setAttribute('class','arc-track');track.setAttribute('d',d);
+    const val=document.createElementNS(NS,'path');
+    val.setAttribute('class','arc-val');val.setAttribute('d',d);val.setAttribute('pathLength','100');
+    svg.appendChild(track);svg.appendChild(val);
+    const set=v=>{
+      val.style.strokeDasharray=`${(Math.max(0,Math.min(1,v))*100).toFixed(2)} 100`;
+      val.classList.toggle('hot',redFrom!==null&&v>=redFrom);
+    };
+    set(f);
+    return set;
+  }
+
+  /* 坐标系 = .canvas（20:9 ���台内缩后的内容框，宽高比≈1.99）。
      d 为直径（内容宽度 %），cx/cy 为圆心；纵向换算需乘 1.99，
      相邻表盘圆心距 ≈ 两半径之和，因此镀铬圈几乎相切，无重叠也不空旷。 */
   const defs=[
     /* 左侧三块 */
-    {d:15.79,cx:3.95, cy:50.4,label:'油温',sub:'oil temp',  val:.34,major:8,redFrom:.85},
-    {d:17.37,cx:20.39,cy:38.9,label:'转速',sub:'x1000 rpm', val:.3, major:8,numbers:true,step:1,redFrom:.8},
-    {d:15.79,cx:7.24, cy:84.0,label:'水温',sub:'coolant',   val:.6, major:8,redFrom:.82},
+    {d:15.79,cx:3.95, cy:50.4,label:'油温',sub:'oil temp',  val:.34,major:8,redFrom:.85,max:150,unit:'°C',dec:0},
+    {d:17.37,cx:20.39,cy:38.9,label:'转速',sub:'x1000 rpm', val:.3, major:8,numbers:true,step:1,redFrom:.8,max:8000,unit:'rpm',dec:0},
+    {d:15.79,cx:7.24, cy:84.0,label:'水温',sub:'coolant',   val:.6, major:8,redFrom:.82,max:120,unit:'°C',dec:0},
     /* 中央上方两块小表 */
-    {d:9.47, cx:37.9, cy:27.5,label:'油量',sub:'fuel',      val:.72,major:6,sm:true},
-    {d:8.95, cx:60.5, cy:27.5,label:'涡轮',sub:'boost',     val:.38,major:6,sm:true},
+    {d:9.47, cx:37.9, cy:27.5,label:'油量',sub:'fuel',      val:.72,major:6,sm:true,max:100,unit:'%',dec:0},
+    {d:8.95, cx:60.5, cy:27.5,label:'涡轮',sub:'boost',     val:.38,major:6,sm:true,max:2,unit:'bar',dec:1},
     /* 右侧三块 */
-    {d:16.84,cx:76.9, cy:39.7,label:'里程',sub:'trip',      val:.64,major:9,numbers:true,step:10},
-    {d:15.79,cx:91.8, cy:51.1,label:'电压',sub:'volt',      val:.7, major:8},
-    {d:13.82,cx:90.8, cy:84.0,label:'气压',sub:'pressure',  val:.46,major:6,redFrom:.88}
+    {d:16.84,cx:76.9, cy:39.7,label:'里程',sub:'trip',      val:.64,major:9,numbers:true,step:10,max:900,unit:'km',dec:0},
+    {d:15.79,cx:91.8, cy:51.1,label:'电压',sub:'volt',      val:.7, major:8,min:8,max:16,unit:'V',dec:1},
+    {d:13.82,cx:90.8, cy:84.0,label:'气压',sub:'pressure',  val:.46,major:6,redFrom:.88,max:3.2,unit:'bar',dec:1}
   ];
+  const fmtVal=(g,f)=>{
+    const min=g.min??0;
+    return (min+(g.max-min)*f).toFixed(g.dec??0);
+  };
 
   const host=document.getElementById('gauges');
+  const gauges=[];
   defs.forEach(g=>{
     const el=document.createElement('section');
     el.className='gauge'+(g.sm?' sm':'');
@@ -326,14 +388,19 @@
         '<svg viewBox="0 0 200 200" aria-hidden="true"></svg>'+
         '<div class="ring"></div>'+
         '<div class="cap t">'+g.label+'</div>'+
+        '<div class="readout"><span class="num"><b></b>'+(g.unit?'<i>'+g.unit+'</i>':'')+'</span></div>'+
         '<div class="cap b">'+g.sub+'</div>'+
         '<div class="needle"></div><div class="hub"></div>'+
       '</div></div>';
     host.appendChild(el);
-    drawTicks(el.querySelector('svg'),{major:g.major,minor:5,numbers:!!g.numbers,step:g.step||1,redFrom:g.redFrom??null});
+    const svg=el.querySelector('svg');
+    drawTicks(svg,{major:g.major,minor:5,numbers:!!g.numbers,step:g.step||1,redFrom:g.redFrom??null});
+    const setArc=drawArc(svg,{f:g.val,redFrom:g.redFrom??null});
     const n=el.querySelector('.needle');
-    n.dataset.base=angle(g.val);
-    n.style.rotate=n.dataset.base+'deg';
+    const out=el.querySelector('.readout b');
+    n.style.rotate=angle(g.val)+'deg';
+    out.textContent=fmtVal(g,g.val);
+    gauges.push({cfg:g,needle:n,out,setArc});
   });
 
   /* 微型占位标记：只落在表盘与卡片之间的空隙里 */
@@ -343,8 +410,6 @@
     {x:49.6,y:12,t:'· · ·',   s:'MODE 3',dots:true},
     {x:68, y:14, t:'CH·B4',   s:'▮▯▯▯'},
     {x:96, y:12, t:'SYS 07',  s:'▫▫▪'},
-    {x:21.5,y:61,t:'0.8 L',   s:'RES'},
-    {x:78.5,y:61,t:'ADAS',    s:'▮▮▮▯'},
     {x:49.6,y:96,t:'· · · · ·',dots:true},
     {x:5.5, y:96,t:'D-712',   s:'▫▫'},
     {x:95,  y:96,t:'E-330',   s:'▫▪'}
@@ -359,7 +424,9 @@
   });
 
   /* 中央车速表：0–280 km/h */
-  drawTicks(document.getElementById('mainTicks'),{major:14,minor:5,numbers:true,step:20,start:130,sweep:280});
+  const mainSvg=document.getElementById('mainTicks');
+  drawTicks(mainSvg,{major:14,minor:5,numbers:true,step:20,start:130,sweep:280});
+  const setMainArc=drawArc(mainSvg,{start:130,sweep:280,f:142/280});
 
   /* 底部细刻度尺 */
   const sc=document.getElementById('scale');
@@ -367,19 +434,45 @@
 
   const mainNeedle=document.getElementById('mainNeedle');
   const barSpeed=document.getElementById('barSpeed');
-  const needles=[...document.querySelectorAll('#gauges .needle')];
+  const mainReadout=document.getElementById('mainReadout');
+
+  /* OBD 实时读数（标准 PID）：数值随负荷/车速轻微联动 */
+  const obd={
+    throttle:document.getElementById('obdThrottle'),
+    load:document.getElementById('obdLoad'),
+    intake:document.getElementById('obdIntake'),
+    trim:document.getElementById('obdTrim'),
+    timing:document.getElementById('obdTiming'),
+    maf:document.getElementById('obdMaf')
+  };
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const renderObd=()=>{
+    const drive=(speed-118)/50;               // 0–1 大致驾驶强度
+    obd.throttle.textContent=Math.round(rnd(12,26)+drive*22);
+    obd.load.textContent=Math.round(rnd(30,46)+drive*24);
+    obd.intake.textContent=Math.round(rnd(30,40));
+    obd.trim.textContent=(rnd(-3,3)).toFixed(1).replace(/^(?!-)/,'+');
+    obd.timing.textContent=Math.round(rnd(8,18)+drive*8);
+    obd.maf.textContent=(rnd(4,8)+drive*12).toFixed(1);
+  };
+
   let speed=142;
   const render=()=>{
     barSpeed.textContent=speed;
+    mainReadout.textContent=speed;
     mainNeedle.style.rotate=angle(speed/280,130,280).toFixed(2)+'deg';
+    setMainArc(speed/280);
   };
-  render();
+  render();renderObd();
   setInterval(()=>{
-    needles.forEach(n=>{
-      n.style.rotate=(+n.dataset.base+(Math.random()*5-2.5)).toFixed(2)+'deg';
+    gauges.forEach(({cfg,needle,out,setArc})=>{
+      const f=Math.max(0,Math.min(1,cfg.val+(Math.random()*.03-.015)));
+      needle.style.rotate=angle(f).toFixed(2)+'deg';
+      out.textContent=fmtVal(cfg,f);
+      setArc(f);
     });
     speed=Math.max(118,Math.min(168,speed+Math.round(Math.random()*8-4)));
-    render();
+    render();renderObd();
   },1400);
 })();
 </script>

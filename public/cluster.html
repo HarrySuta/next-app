@@ -13,7 +13,8 @@
     --ink:#000;
     --glow:#9fe4ff;
     --chrome:#c9d6de;
-    --warn:#ff5a2b;
+    --amber:#ffb020;      /* 警戒过渡：琥珀 */
+    --warn:#ff1522;       /* 危险：JDM 红线红（纯正高饱和赤红） */
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:var(--ink);height:100%}
@@ -52,8 +53,21 @@
   }
   .bezel{
     position:absolute;inset:0;border-radius:50%;
-    background:conic-gradient(from 200deg,#f2fbff,#68767e 11%,#0d1418 27%,#c6d8e2 46%,#0b1115 64%,#93a8b2 82%,#f2fbff);
-    box-shadow:0 0 5cqw rgba(159,228,255,.22), inset 0 0 2cqw rgba(0,0,0,.85);
+    background:conic-gradient(from 210deg,
+      #eef7fb, #b6c4cc 7%, #59666d 18%, #131c22 29%,
+      #8698a2 45%, #cfe0ea 51%, #5c6a71 59%, #0e161c 71%,
+      #94a7b1 85%, #dcecf4 93%, #eef7fb);
+    box-shadow:
+      0 .45cqw 1.6cqw rgba(0,0,0,.6),
+      0 0 2.4cqw rgba(159,228,255,.12),
+      inset 0 .3cqw .7cqw rgba(255,255,255,.3),
+      inset 0 -.3cqw .7cqw rgba(0,0,0,.55);
+  }
+  /* 内陷金属唇边：分隔镀铬圈与黑色表盘面 */
+  .bezel::before{
+    content:"";position:absolute;inset:4%;border-radius:50%;
+    background:linear-gradient(155deg,#212f37 0%,#0a1218 55%,#050b10 100%);
+    box-shadow:inset 0 .35cqw .8cqw rgba(0,0,0,.85), inset 0 -.25cqw .6cqw rgba(160,205,235,.14);
   }
   .face{
     position:absolute;inset:5%;border-radius:50%;overflow:hidden;
@@ -63,70 +77,89 @@
   .face svg{position:absolute;inset:0;width:100%;height:100%;display:block}
   .ring{
     position:absolute;inset:4%;border-radius:50%;
-    border:1.4cqw solid rgba(159,228,255,.85);
-    box-shadow:0 0 3.5cqw rgba(159,228,255,.5), inset 0 0 3cqw rgba(159,228,255,.3);
+    border:.85cqw solid rgba(159,228,255,.7);
+    box-shadow:0 0 1.4cqw rgba(159,228,255,.32), inset 0 0 1cqw rgba(159,228,255,.2);
   }
   .needle{
-    position:absolute;left:50%;top:50%;width:2.2cqw;height:40%;
+    position:absolute;left:50%;top:50%;width:3.4cqw;height:42%;
     transform-origin:50% 100%;translate:-50% -100%;
-    background:linear-gradient(to top,rgba(255,255,255,.25),#f4fbff 30%,#fff);
-    border-radius:1.2cqw;
-    box-shadow:0 0 2.5cqw rgba(200,240,255,.9);
-    transition:rotate 1.1s cubic-bezier(.4,.05,.2,1);
+    background:linear-gradient(to top,#6f96ab 0%,#cfeaff 34%,#f6fcff 74%,#ffffff 100%);
+    clip-path:polygon(50% 0%, 68% 26%, 57% 100%, 43% 100%, 32% 26%);
+    border-radius:0;
+    will-change:rotate;                 /* 提升到独立合成层，旋转不触发主线程重绘 */
+  }
+  /* 对侧短配重，强化平衡感与精密感 */
+  .needle::after{
+    content:"";position:absolute;left:50%;bottom:-11%;translate:-50% 0;
+    width:5cqw;height:11%;
+    background:linear-gradient(to bottom,#c3ddec,#3a5c6d);
+    clip-path:polygon(28% 0, 72% 0, 60% 100%, 40% 100%);
+    border-radius:0 0 1cqw 1cqw;
   }
   .hub{
     position:absolute;left:50%;top:50%;translate:-50% -50%;
     width:13%;aspect-ratio:1;border-radius:50%;
-    background:radial-gradient(circle at 40% 35%,#dff2ff,#4f8fae 55%,#12242e);
-    box-shadow:0 0 3cqw rgba(159,228,255,.65);
+    background:radial-gradient(circle at 38% 32%,#ffffff 0%,#d6eefc 12%,#4f8fae 56%,#0f2029 100%);
+    border:.45cqw solid rgba(184,214,229,.4);
+    box-shadow:0 0 1cqw rgba(159,228,255,.45), inset 0 -.35cqw .7cqw rgba(0,0,0,.55);
   }
   .cap{
     position:absolute;left:50%;translate:-50% 0;white-space:nowrap;
-    letter-spacing:.14em;text-transform:uppercase;
+    letter-spacing:.2em;text-transform:uppercase;font-weight:500;
   }
-  .cap.t{top:24%;font-size:7.5cqw;color:rgba(190,236,255,.7)}
+  .cap.t{top:24%;font-size:7.5cqw;color:rgba(198,240,255,.8);text-shadow:0 0 .5cqw rgba(120,200,255,.3)}
   .cap.b{display:none}
 
   /* 值弧：沿刻度从起点填充到当前值——豪华数字仪表的招牌元素 */
   .arc-track{fill:none;stroke:rgba(150,215,245,.08);stroke-width:3.4;stroke-linecap:round}
+  /* 值弧每帧更新 strokeDasharray：绝不加 filter（否则每帧重栅格化滤镜=掉帧元凶），
+     发光交给静态的 .ring 与警戒带承担 */
   .arc-val{
-    fill:none;stroke:var(--glow);stroke-width:3.4;stroke-linecap:round;
-    filter:drop-shadow(0 0 1.6px rgba(150,215,255,.7));
-    transition:stroke-dasharray 1.1s cubic-bezier(.4,.05,.2,1);
+    fill:none;stroke:var(--glow);stroke-width:3.6;stroke-linecap:round;
+    will-change:stroke-dasharray;
   }
-  .arc-val.hot{stroke:var(--warn);filter:drop-shadow(0 0 1.6px rgba(255,90,43,.7))}
+  .arc-val.amber{stroke:var(--amber)}
+  .arc-val.hot{stroke:var(--warn)}
   .gauge.sm .arc-track,.gauge.sm .arc-val{stroke-width:4}
+  /* 警戒弧带：静态绘制一次，可安全带滤镜光晕；琥珀（警戒）→ 红（危险）两级 */
+  .arc-zone{fill:none;stroke-width:5;stroke-linecap:butt;}
+  .arc-zone.red{stroke:var(--warn);opacity:.62;filter:drop-shadow(0 0 1.4px rgba(255,30,40,.6));}
+  .arc-zone.amber{stroke:var(--amber);opacity:.5;filter:drop-shadow(0 0 1.2px rgba(255,176,32,.5));}
 
-  /* 数字读数：底部缺口，分隔线 + 数字（严格居中），单位挂数字右侧基线 */
+  /* 数字读数：嵌入式凹窗——让读数“陷进”玻璃表面而非浮贴其上（豪华数字仪表手法）
+     · 以圆心为基准对称居中（top+translate），与顶部标签上下平衡
+     · 凹窗内陷阴影（上暗下微亮）营造“刻进表面”的层次
+     · 字形竖向渐变（上亮下暗）+ 接触阴影，模拟背光玻璃里的立体感，不再均匀发光 */
   .readout{
-    position:absolute;left:50%;bottom:14%;translate:-50% 0;
-    display:flex;flex-direction:column;align-items:center;gap:1.6cqw;
-    padding:0;white-space:nowrap;line-height:1;pointer-events:none;text-align:center;
-  }
-  /* 分区刻线：居中短细线、两端渐隐 */
-  .readout::before{
-    content:"";width:24%;height:1px;border-radius:1px;
-    background:linear-gradient(90deg,rgba(150,215,255,0),rgba(150,215,255,.45),rgba(150,215,255,0));
+    position:absolute;left:50%;top:67%;translate:-50% -50%;
+    display:flex;flex-direction:column;align-items:center;gap:.6cqw;
+    padding:1.3cqw 3.4cqw;white-space:nowrap;line-height:1;pointer-events:none;text-align:center;
+    border-radius:6cqw;
+    background:radial-gradient(120% 150% at 50% 0%,rgba(0,0,0,.5),rgba(0,0,0,0) 74%);
+    box-shadow:inset 0 .5cqw 1cqw rgba(0,0,0,.55), inset 0 -.32cqw .65cqw rgba(150,210,245,.07);
   }
   /* .num 以数字为中心，单位绝对定位到右侧，不影响数字居中 */
   .readout .num{position:relative;display:inline-block}
   .readout b{
-    display:block;font-size:12cqw;font-weight:300;color:#f4fcff;letter-spacing:0;
-    font-variant-numeric:tabular-nums;text-shadow:0 0 1.6cqw rgba(150,215,255,.5);
+    display:block;font-size:12cqw;font-weight:500;letter-spacing:.01em;
+    font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#ffffff 0%,#e4f5ff 42%,#8ec3e0 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 .12cqw .22cqw rgba(0,0,0,.55));
   }
+  /* 单位堆叠在数字正下方，独占一行：数字永远居中，单位不再挤压/溢出 */
   .readout i{
-    position:absolute;left:100%;bottom:.4cqw;margin-left:1cqw;
-    font-size:3.2cqw;font-style:normal;font-weight:600;
-    color:rgba(190,228,255,.82);letter-spacing:.06em;text-transform:uppercase;
+    display:block;margin-top:.5cqw;
+    font-size:2.9cqw;font-style:normal;font-weight:600;line-height:1;
+    color:rgba(184,222,250,.55);letter-spacing:.22em;text-transform:uppercase;
   }
 
   .gauge.sm .ring{inset:6%;border-width:2cqw}
   .gauge.sm .cap.t{top:22%;font-size:11cqw}
   .gauge.sm .needle{height:36%}
-  .gauge.sm .readout{bottom:12%;gap:1.8cqw}
-  .gauge.sm .readout::before{width:30%}
+  .gauge.sm .readout{top:67%;gap:.8cqw;padding:1.1cqw 3cqw}
   .gauge.sm .readout b{font-size:15cqw}
-  .gauge.sm .readout i{font-size:4.2cqw;bottom:.6cqw;margin-left:1.3cqw}
+  .gauge.sm .readout i{font-size:3.6cqw;margin-top:.7cqw}
 
   /* ── 中央车速表：双环 + 贯穿式指针 ── */
   .main{z-index:3}
@@ -147,11 +180,10 @@
     background:linear-gradient(to top,rgba(207,234,255,.15),#cfeaff 30%,#fff);
   }
   .main .hub{width:8%}
-  /* 中央车速读数：底部缺口，指针尾部下方，互不遮挡 */
-  .main .readout{bottom:15%;gap:1.4cqw}
-  .main .readout::before{width:20%}
-  .main .readout b{font-size:9cqw;font-weight:300;text-shadow:0 0 2.4cqw rgba(150,215,255,.65)}
-  .main .readout i{font-size:2.4cqw;bottom:.5cqw;margin-left:.9cqw;letter-spacing:.06em}
+  /* 中央车速读数：上移进内环，成为视觉主角；嵌入式凹窗与小表一致 */
+  .main .readout{top:63.5%;gap:.9cqw;padding:1.8cqw 5cqw;border-radius:9cqw}
+  .main .readout b{font-size:11cqw;font-weight:500}
+  .main .readout i{font-size:2.3cqw;margin-top:.6cqw;letter-spacing:.24em;color:rgba(184,222,250,.5)}
   .main .arc-track,.main .arc-val{stroke-width:2.4}
 
   .tick-num{fill:rgba(226,246,255,.92);font-size:11px;text-anchor:middle;dominant-baseline:middle}
@@ -195,6 +227,11 @@
     font-size:.78cqw;letter-spacing:.1em;text-transform:uppercase;
     color:rgba(174,220,255,.5);
   }
+  /* 卡片达上限告警：数值转红闪烁，标签同步变红 */
+  .stats3 .cell.hot .val{color:var(--warn);text-shadow:0 0 1.2cqw rgba(255,21,34,.6);animation:cellBlink 1s steps(1) infinite}
+  .stats3 .cell.hot .val u{color:rgba(255,90,100,.9)}
+  .stats3 .cell.hot .lbl{color:rgba(255,90,100,.85)}
+  @keyframes cellBlink{50%{opacity:.45}}
 
   /* ── 底部装�� ── */
   .wing{
@@ -305,21 +342,24 @@
 (function(){
   const NS='http://www.w3.org/2000/svg';
 
-  function drawTicks(svg,{major=12,minor=5,start=135,sweep=270,numbers=false,step=1,redFrom=null}={}){
+  function drawTicks(svg,{major=12,minor=5,start=135,sweep=270,numbers=false,step=1,redFrom=null,redTo=null,warnFrom=null}={}){
     const cx=100, cy=100, R=93, total=major*minor;
     const frag=document.createDocumentFragment();
     for(let i=0;i<=total;i++){
       const f=i/total, isMajor=i%minor===0;
       const a=(start+sweep*f)*Math.PI/180;
       const r2=R-(isMajor?14:8);
-      const hot=redFrom!==null&&f>=redFrom;
+      const red=(redFrom!==null&&f>=redFrom)||(redTo!==null&&f<=redTo);
+      const amber=!red&&warnFrom!==null&&f>=warnFrom;
+      const col=red?'#ff2a35':amber?'#ffb020':(isMajor?'rgba(244,253,255,.98)':'rgba(150,215,245,.42)');
       const l=document.createElementNS(NS,'line');
       l.setAttribute('x1',(cx+R*Math.cos(a)).toFixed(2));
       l.setAttribute('y1',(cy+R*Math.sin(a)).toFixed(2));
       l.setAttribute('x2',(cx+r2*Math.cos(a)).toFixed(2));
       l.setAttribute('y2',(cy+r2*Math.sin(a)).toFixed(2));
-      l.setAttribute('stroke',hot?'#ff5a2b':(isMajor?'rgba(240,252,255,.95)':'rgba(150,215,245,.5)'));
-      l.setAttribute('stroke-width',isMajor?3.4:1.5);
+      l.setAttribute('stroke',col);
+      l.setAttribute('stroke-width',isMajor?3.6:1.4);
+      l.setAttribute('stroke-linecap','round');
       frag.appendChild(l);
       if(numbers&&isMajor){
         const rr=R-28, t=document.createElementNS(NS,'text');
@@ -340,16 +380,26 @@
     const large=(a1-a0)%360>180?1:0;
     return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
   }
-  function drawArc(svg,{start=135,sweep=270,f=0,redFrom=null}={}){
+  /* 静态警戒弧带：在刻度外沿画危险区（from→to 为 0–1 归一化量程位置），kind=red|amber */
+  function drawZone(svg,{start=135,sweep=270,from,to,kind='red'}={}){
+    const p=document.createElementNS(NS,'path');
+    p.setAttribute('class','arc-zone '+kind);
+    p.setAttribute('d',arcPath(90,start+sweep*from,start+sweep*to));
+    svg.appendChild(p);
+  }
+  function drawArc(svg,{start=135,sweep=270,f=0,redFrom=null,warnFrom=null}={}){
     const r=95,d=arcPath(r,start,start+sweep);
     const track=document.createElementNS(NS,'path');
     track.setAttribute('class','arc-track');track.setAttribute('d',d);
     const val=document.createElementNS(NS,'path');
     val.setAttribute('class','arc-val');val.setAttribute('d',d);val.setAttribute('pathLength','100');
     svg.appendChild(track);svg.appendChild(val);
+    let lastDash='',lastState='';
     const set=v=>{
-      val.style.strokeDasharray=`${(Math.max(0,Math.min(1,v))*100).toFixed(2)} 100`;
-      val.classList.toggle('hot',redFrom!==null&&v>=redFrom);
+      const dash=`${(Math.max(0,Math.min(1,v))*100).toFixed(1)} 100`;
+      if(dash!==lastDash){val.style.strokeDasharray=dash;lastDash=dash;}   // 仅在变化时写入，减重绘
+      const state=(redFrom!==null&&v>=redFrom)?'hot':(warnFrom!==null&&v>=warnFrom)?'amber':'';
+      if(state!==lastState){val.classList.remove('hot','amber');if(state)val.classList.add(state);lastState=state;}
     };
     set(f);
     return set;
@@ -360,16 +410,16 @@
      相邻表盘圆心距 ≈ 两半径之和，因此镀铬圈几乎相切，无重叠也不空旷。 */
   const defs=[
     /* 左侧三块 */
-    {d:15.79,cx:3.95, cy:50.4,label:'油温',sub:'oil temp',  val:.34,major:8,redFrom:.85,max:150,unit:'°C',dec:0},
-    {d:17.37,cx:20.39,cy:38.9,label:'转速',sub:'x1000 rpm', val:.3, major:8,numbers:true,step:1,redFrom:.8,max:8000,unit:'rpm',dec:0},
-    {d:15.79,cx:7.24, cy:84.0,label:'水温',sub:'coolant',   val:.6, major:8,redFrom:.82,max:120,unit:'°C',dec:0},
+    {key:'oilTemp', d:15.79,cx:3.95, cy:50.4,label:'油温',sub:'oil temp',  val:.34,major:8,warnFrom:.74,redFrom:.85,max:150,unit:'°C',dec:0},
+    {key:'rpm',     d:17.37,cx:20.39,cy:38.9,label:'转速',sub:'x1000 rpm', val:.3, major:8,numbers:true,step:1,warnFrom:.7,redFrom:.8,max:8000,unit:'rpm',dec:0},
+    {key:'coolant', d:15.79,cx:7.24, cy:84.0,label:'水温',sub:'coolant',   val:.6, major:8,warnFrom:.72,redFrom:.82,max:120,unit:'°C',dec:0},
     /* 中央上方两块小表 */
-    {d:9.47, cx:37.9, cy:27.5,label:'油量',sub:'fuel',      val:.72,major:6,sm:true,max:100,unit:'%',dec:0},
-    {d:8.95, cx:60.5, cy:27.5,label:'涡轮',sub:'boost',     val:.38,major:6,sm:true,max:2,unit:'bar',dec:1},
-    /* 右侧三块 */
-    {d:16.84,cx:76.9, cy:39.7,label:'里程',sub:'trip',      val:.64,major:9,numbers:true,step:10,max:900,unit:'km',dec:0},
-    {d:15.79,cx:91.8, cy:51.1,label:'电压',sub:'volt',      val:.7, major:8,min:8,max:16,unit:'V',dec:1},
-    {d:13.82,cx:90.8, cy:84.0,label:'气压',sub:'pressure',  val:.46,major:6,redFrom:.88,max:3.2,unit:'bar',dec:1}
+    {key:'fuel',    d:9.47, cx:37.9, cy:27.5,label:'油量',sub:'fuel',      val:.72,major:6,sm:true,redTo:.15,max:100,unit:'%',dec:0},
+    {key:'boost',   d:8.95, cx:60.5, cy:27.5,label:'涡轮',sub:'boost',     val:.38,major:6,sm:true,warnFrom:.74,redFrom:.85,max:2,unit:'bar',dec:1},
+    /* 右侧三块 —— 排温改为更直观的经典油压表：机油压力 */
+    {key:'oilPress',d:16.84,cx:76.9, cy:39.7,label:'机油压',sub:'oil press',val:.45,major:8,redTo:.12,max:8,unit:'bar',dec:1},
+    {key:'volt',    d:15.79,cx:91.8, cy:51.1,label:'电压',sub:'volt',      val:.7, major:8,min:8,max:16,unit:'V',dec:1,redTo:.28,redFrom:.85},
+    {key:'pressure',d:13.82,cx:90.8, cy:84.0,label:'气压',sub:'pressure',  val:.46,major:6,warnFrom:.78,redFrom:.88,max:3.2,unit:'bar',dec:1}
   ];
   const fmtVal=(g,f)=>{
     const min=g.min??0;
@@ -394,8 +444,11 @@
       '</div></div>';
     host.appendChild(el);
     const svg=el.querySelector('svg');
-    drawTicks(svg,{major:g.major,minor:5,numbers:!!g.numbers,step:g.step||1,redFrom:g.redFrom??null});
-    const setArc=drawArc(svg,{f:g.val,redFrom:g.redFrom??null});
+    if(g.warnFrom!=null&&g.redFrom!=null) drawZone(svg,{from:g.warnFrom,to:g.redFrom,kind:'amber'});
+    if(g.redFrom!=null) drawZone(svg,{from:g.redFrom,to:1,kind:'red'});
+    if(g.redTo!=null)   drawZone(svg,{from:0,to:g.redTo,kind:'red'});
+    drawTicks(svg,{major:g.major,minor:5,numbers:!!g.numbers,step:g.step||1,redFrom:g.redFrom??null,redTo:g.redTo??null,warnFrom:g.warnFrom??null});
+    const setArc=drawArc(svg,{f:g.val,redFrom:g.redFrom??null,warnFrom:g.warnFrom??null});
     const n=el.querySelector('.needle');
     const out=el.querySelector('.readout b');
     n.style.rotate=angle(g.val)+'deg';
@@ -423,10 +476,13 @@
     mhost.appendChild(d);
   });
 
-  /* 中央车速表：0–280 km/h */
+  /* 中央车速表：0–280 km/h，警戒 >200（琥珀）→ 危险 >230（红） */
+  const SPD_WARN=200/280, SPD_RED=230/280;
   const mainSvg=document.getElementById('mainTicks');
-  drawTicks(mainSvg,{major:14,minor:5,numbers:true,step:20,start:130,sweep:280});
-  const setMainArc=drawArc(mainSvg,{start:130,sweep:280,f:142/280});
+  drawZone(mainSvg,{start:130,sweep:280,from:SPD_WARN,to:SPD_RED,kind:'amber'});
+  drawZone(mainSvg,{start:130,sweep:280,from:SPD_RED,to:1,kind:'red'});
+  drawTicks(mainSvg,{major:14,minor:5,numbers:true,step:20,start:130,sweep:280,redFrom:SPD_RED,warnFrom:SPD_WARN});
+  const setMainArc=drawArc(mainSvg,{start:130,sweep:280,f:142/280,redFrom:SPD_RED,warnFrom:SPD_WARN});
 
   /* 底部细刻度尺 */
   const sc=document.getElementById('scale');
@@ -446,34 +502,130 @@
     maf:document.getElementById('obdMaf')
   };
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  const renderObd=()=>{
-    const drive=(speed-118)/50;               // 0–1 大致驾驶强度
-    obd.throttle.textContent=Math.round(rnd(12,26)+drive*22);
-    obd.load.textContent=Math.round(rnd(30,46)+drive*24);
-    obd.intake.textContent=Math.round(rnd(30,40));
-    obd.trim.textContent=(rnd(-3,3)).toFixed(1).replace(/^(?!-)/,'+');
-    obd.timing.textContent=Math.round(rnd(8,18)+drive*8);
-    obd.maf.textContent=(rnd(4,8)+drive*12).toFixed(1);
+  /* ── 平滑追踪：数字与指针由同一平滑值驱动、锁步到位 ── */
+  const SMOOTH=0.12;
+  const lerp=(a,b)=>a+(b-a)*SMOOTH;
+  const near=(a,b)=>Math.abs(a-b)<1e-4;
+  const clamp01=v=>Math.max(0,Math.min(1,v));
+  const easeInOut=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+
+  const obdState=[
+    {el:obd.throttle,fmt:v=>Math.round(v),          warn:v=>v>=96},   // 节气门全开
+    {el:obd.load,    fmt:v=>Math.round(v),          warn:v=>v>=92},   // 负荷接近满载
+    {el:obd.intake,  fmt:v=>Math.round(v),          warn:v=>v>=50},   // 进气温过高
+    {el:obd.trim,    fmt:v=>(v<0?'':'+')+v.toFixed(1),warn:v=>Math.abs(v)>=8}, // 供油修正过大
+    {el:obd.timing,  fmt:v=>Math.round(v),          warn:v=>v>=28},   // 点火提前角过大
+    {el:obd.maf,     fmt:v=>v.toFixed(1),           warn:v=>v>=27}    // 进气量到顶
+  ];
+  obdState.forEach(o=>{o.cell=o.el.closest('.cell');});
+  gauges.forEach(g=>{g.disp=0;g.target=0;});
+  obdState.forEach(o=>{o.disp=0;o.target=0;});
+
+  /* ── 加速拉升仿真 ──
+     一次完整加速：车速 0→最高速；转速随挡位锯齿攀升，到红线换挡回落再拉升；
+     涡轮/负荷/进气量与油门、转速同源联动；到顶后收油回落到 0，循环往复。 */
+  const vMax=240, REDLINE=6800, IDLE=1100, SMAX=280;
+  const gears=[0,46,86,132,186,240];           // 各挡速度上限，制造转速锯齿
+  const CYCLE={accel:8.5,hold:1.0,reset:1.9};
+  const cycleLen=CYCLE.accel+CYCLE.hold+CYCLE.reset;
+  let oilPress=3.0, fuelPct=72, oilT=74, coolT=72, intakeT=30;
+
+  const sample=t=>{
+    let spd,ph;
+    if(t<CYCLE.accel){const p=t/CYCLE.accel;spd=vMax*(1-Math.pow(1-p,1.8));ph='accel';}
+    else if(t<CYCLE.accel+CYCLE.hold){spd=vMax;ph='hold';}
+    else{const p=(t-CYCLE.accel-CYCLE.hold)/CYCLE.reset;spd=vMax*(1-p*p);ph='reset';}
+    spd=Math.max(0,spd);
+    let gi=0;while(gi<gears.length-2&&spd>gears[gi+1])gi++;
+    const gp=clamp01((spd-gears[gi])/(gears[gi+1]-gears[gi]));
+    const thr=ph==='accel'?1:ph==='hold'?0.5:0.04;
+    let rpm=IDLE+(REDLINE-IDLE)*gp;
+    if(ph!=='accel')rpm=IDLE+(rpm-IDLE)*thr;
+    const boost=Math.max(0,(rpm/REDLINE)*1.7*thr-0.06);
+    return {spd,rpm,boost,thr};
   };
 
-  let speed=142;
-  const render=()=>{
-    barSpeed.textContent=speed;
-    mainReadout.textContent=speed;
-    mainNeedle.style.rotate=angle(speed/280,130,280).toFixed(2)+'deg';
-    setMainArc(speed/280);
+  /* 文本仅在“显示值真正变化”时写入 DOM——渐变裁剪文字的重绘很贵，
+     每帧无脑写 textContent 是掉帧另一主因；缓存上次字符串即可大幅降重绘 */
+  let lastSpeedTxt='';
+  const mainNeedleTo=v01=>{
+    const sv=String(Math.round(SMAX*clamp01(v01)));
+    if(sv!==lastSpeedTxt){mainReadout.textContent=sv;barSpeed.textContent=sv;lastSpeedTxt=sv;}
+    mainNeedle.style.rotate=angle(v01,130,280).toFixed(1)+'deg';
+    setMainArc(v01);
   };
-  render();renderObd();
-  setInterval(()=>{
-    gauges.forEach(({cfg,needle,out,setArc})=>{
-      const f=Math.max(0,Math.min(1,cfg.val+(Math.random()*.03-.015)));
-      needle.style.rotate=angle(f).toFixed(2)+'deg';
-      out.textContent=fmtVal(cfg,f);
-      setArc(f);
+  const renderGauge=g=>{
+    g.needle.style.rotate=angle(g.disp).toFixed(1)+'deg';
+    const txt=fmtVal(g.cfg,g.disp);
+    if(txt!==g.lastText){g.out.textContent=txt;g.lastText=txt;}
+    g.setArc(g.disp);
+  };
+
+  const setObd=(o,v)=>{o.disp=v;const t=o.fmt(v);if(t!==o.lastText){o.el.textContent=t;o.lastText=t;}};
+
+  /* ── 单帧循环：先播开机扫针自检，再进入加速循环 ──
+     扫针改为慢速正弦来回扫（cycles 个来回）：正弦在两端天然减速，
+     指针平滑掠过满量程后即回落，绝不在最大刻度停顿。 */
+  const SWEEP={dur:5.4,cycles:2};
+  const obdMax=[100,100,60,0,40,20];
+  let mode='intro',introT=0,simT=0,speedDisp=0,last=performance.now();
+
+  const loop=now=>{
+    const dt=Math.min(0.05,(now-last)/1000);last=now;
+
+    if(mode==='intro'){
+      introT+=dt;
+      const p=introT/SWEEP.dur;
+      if(p>=1){mode='run';gauges.forEach(g=>{g.disp=0;});obdState.forEach(o=>{o.disp=0;});speedDisp=0;requestAnimationFrame(loop);return;}
+      const s=(1-Math.cos(p*Math.PI*2*SWEEP.cycles))/2;   // 0→1→0… 平滑来回
+      gauges.forEach(g=>{g.disp=s;renderGauge(g);});
+      obdState.forEach((o,i)=>setObd(o,obdMax[i]*s));
+      mainNeedleTo(s);speedDisp=SMAX*s;
+      requestAnimationFrame(loop);return;
+    }
+
+    simT=(simT+dt)%cycleLen;
+    const st=sample(simT);
+    oilT   +=((86+st.thr*20)-oilT)*0.012;       // 温度缓慢趋稳
+    coolT  +=((84+st.thr*9)-coolT)*0.012;
+    intakeT+=((27+st.thr*18)-intakeT)*0.02;
+    oilPress+=((1.4+(st.rpm/REDLINE)*4.6)-oilPress)*0.06; // 机油压随转速升，怠速低、高转高
+    fuelPct =Math.max(5,fuelPct-dt*0.06);        // 油量缓降
+    const volt=13.4+st.thr*0.6, press=2.2+st.thr*0.2;
+
+    const model={
+      oilTemp:oilT/150, rpm:st.rpm/8000, coolant:coolT/120,
+      fuel:fuelPct/100, boost:st.boost/2, oilPress:oilPress/8,
+      volt:(volt-8)/8, pressure:press/3.2
+    };
+    gauges.forEach(g=>{
+      const t=model[g.cfg.key];
+      g.target=clamp01(t!=null?t:g.cfg.val);
+      g.disp=near(g.disp,g.target)?g.target:lerp(g.disp,g.target);
+      renderGauge(g);
     });
-    speed=Math.max(118,Math.min(168,speed+Math.round(Math.random()*8-4)));
-    render();renderObd();
-  },1400);
+
+    speedDisp=lerp(speedDisp,st.spd);
+    mainNeedleTo(speedDisp/SMAX);
+
+    obdState[0].target=st.thr*100;                       // 节气门 ≈ 油门
+    obdState[1].target=14+st.thr*82;                     // 负荷
+    obdState[2].target=intakeT;                          // 进气温
+    obdState[3].target=st.thr>0.5?-1.5+(st.rpm/REDLINE)*3:rnd(-1,1); // 喷油修正
+    obdState[4].target=8+(st.rpm/REDLINE)*22;            // 点火角随转速
+    obdState[5].target=3+st.thr*(st.rpm/REDLINE)*26;     // 进气量随油门·转速
+    obdState.forEach(o=>{
+      o.disp=near(o.disp,o.target)?o.target:lerp(o.disp,o.target);
+      o.el.textContent=o.fmt(o.disp);
+      o.cell.classList.toggle('hot',o.warn(o.disp));
+    });
+
+    requestAnimationFrame(loop);
+  };
+
+  /* 尊重减动偏好：跳过扫针，直接进入循环 */
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)mode='run';
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>

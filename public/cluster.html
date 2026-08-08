@@ -10,11 +10,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --ink:#000;
-    --glow:#9fe4ff;
-    --chrome:#c9d6de;
-    --amber:#ffb020;      /* 警戒过渡：琥珀 */
-    --warn:#ff1522;       /* 危险：JDM 红线红（纯正高饱和赤红） */
+    --ink:#03070b;        /* OLED 近黑：高端座舱的底 */
+    --fg:#eaf2f7;          /* 冷白：主刻度 / 主读数 */
+    --steel:#7d93a1;       /* 钢灰：结构线、次刻度、标签（安静的中性色） */
+    --accent:#ff3822;      /* JDM 招牌暖红：GT-R/Defi 表那种红橙，只给"活动值"用 */
+    --amber:#ff7a1a;       /* 警戒过渡：偏暖橙，与红同族不跳脱 */
+    --warn:#ff1a2e;        /* 红线：更纯的赤红 */
+    --glow:var(--accent);  /* 兼容旧引用 */
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:var(--ink);height:100%}
@@ -28,16 +30,16 @@
   .stage{
     position:relative;width:100%;max-width:2000px;aspect-ratio:20/9;
     background:
-      radial-gradient(58% 72% at 50% 46%, rgba(26,62,86,.22), transparent 76%),
-      radial-gradient(140% 130% at 50% 118%, rgba(8,20,29,.55), #010306 70%);
+      radial-gradient(50% 62% at 50% 42%, rgba(30,58,78,.14), transparent 72%),
+      radial-gradient(150% 140% at 50% 120%, #05090e, #010305 68%);
     overflow:hidden;
   }
-  /* 极简屏幕边界：细边 + 小圆角，贴合手机屏 */
+  /* 极简屏幕边界：一道近乎不可见的细边 + 深黑内晕，模拟 OLED 玻璃盖板 */
   .stage::after{
     content:"";position:absolute;inset:0;pointer-events:none;
-    border:.09cqw solid rgba(159,228,255,.14);
+    border:.08cqw solid rgba(160,196,214,.08);
     border-radius:1.2cqw;
-    box-shadow:inset 0 0 6cqw rgba(0,0,0,.75);
+    box-shadow:inset 0 0 9cqw rgba(0,0,0,.9);
   }
 
   /* 内容层：所有元素的坐标系，1cqw = 内容宽度 1% */
@@ -51,42 +53,47 @@
     position:absolute;translate:-50% -50%;aspect-ratio:1;
     container-type:inline-size;
   }
+  /* 扁平石墨金属圈：从上方受光的深色阳极氧化质感，取代旧的高反光镀铬。
+     一道极细的上缘高光 + 内缘暗线勾勒边界，安静而精密 */
   .bezel{
     position:absolute;inset:0;border-radius:50%;
-    background:conic-gradient(from 210deg,
-      #eef7fb, #b6c4cc 7%, #59666d 18%, #131c22 29%,
-      #8698a2 45%, #cfe0ea 51%, #5c6a71 59%, #0e161c 71%,
-      #94a7b1 85%, #dcecf4 93%, #eef7fb);
+    background:linear-gradient(180deg,#33424b 0%,#1b262d 34%,#0d151b 72%,#070d12 100%);
     box-shadow:
-      0 .45cqw 1.6cqw rgba(0,0,0,.6),
-      0 0 2.4cqw rgba(159,228,255,.12),
-      inset 0 .3cqw .7cqw rgba(255,255,255,.3),
-      inset 0 -.3cqw .7cqw rgba(0,0,0,.55);
+      0 .35cqw 1.3cqw rgba(0,0,0,.6),
+      inset 0 .1cqw .12cqw rgba(200,222,236,.32),
+      inset 0 -.22cqw .5cqw rgba(0,0,0,.6);
   }
-  /* 内陷金属唇边：分隔镀铬圈与黑色表盘面 */
+  /* 内陷唇边：分隔金属圈与黑色表盘面 */
   .bezel::before{
     content:"";position:absolute;inset:4%;border-radius:50%;
-    background:linear-gradient(155deg,#212f37 0%,#0a1218 55%,#050b10 100%);
-    box-shadow:inset 0 .35cqw .8cqw rgba(0,0,0,.85), inset 0 -.25cqw .6cqw rgba(160,205,235,.14);
+    background:linear-gradient(160deg,#141d23 0%,#080e13 60%,#04080c 100%);
+    box-shadow:inset 0 .3cqw .7cqw rgba(0,0,0,.85), inset 0 -.18cqw .45cqw rgba(150,188,214,.1);
   }
   .face{
     position:absolute;inset:5%;border-radius:50%;overflow:hidden;
-    background:radial-gradient(circle at 50% 40%, #08161f 0%, #04090f 62%, #01050a 100%);
+    background:radial-gradient(circle at 50% 40%, #071119 0%, #03080d 62%, #01050a 100%);
     box-shadow:inset 0 0 6cqw rgba(0,0,0,.95);
+    contain:paint;              /* 隔离每块表的重绘，指针/值弧刷新不外溢 */
   }
   .face svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  /* 表盘内缘发丝线：极细、低亮度，只勾勒轮廓，不发光。焦点让给活动值弧 */
   .ring{
-    position:absolute;inset:4%;border-radius:50%;
-    border:.85cqw solid rgba(159,228,255,.7);
-    box-shadow:0 0 1.4cqw rgba(159,228,255,.32), inset 0 0 1cqw rgba(159,228,255,.2);
+    position:absolute;inset:7%;border-radius:50%;
+    border:.14cqw solid rgba(160,196,214,.16);
+    box-shadow:none;
   }
+  /* 外围表指针：安静的中性钢白，让红色只属于性能核心 */
   .needle{
     position:absolute;left:50%;top:50%;width:3.4cqw;height:42%;
     transform-origin:50% 100%;translate:-50% -100%;
-    background:linear-gradient(to top,#6f96ab 0%,#cfeaff 34%,#f6fcff 74%,#ffffff 100%);
+    background:linear-gradient(to top,#5a6b74 0%,#9fb2bd 34%,#d6e2e9 74%,#eef4f7 100%);
     clip-path:polygon(50% 0%, 68% 26%, 57% 100%, 43% 100%, 32% 26%);
     border-radius:0;
     will-change:rotate;                 /* 提升到独立合成层，旋转不触发主线程重绘 */
+  }
+  /* 性能核心（转速）红针，与中央车速表统一 */
+  .gauge.primary .needle{
+    background:linear-gradient(to top,#ff3822 0%,#ff6a4a 26%,#ffd9cf 66%,#fff 100%);
   }
   /* 对侧短配重，强化平衡感与精密感 */
   .needle::after{
@@ -98,26 +105,31 @@
   }
   .hub{
     position:absolute;left:50%;top:50%;translate:-50% -50%;
-    width:13%;aspect-ratio:1;border-radius:50%;
-    background:radial-gradient(circle at 38% 32%,#ffffff 0%,#d6eefc 12%,#4f8fae 56%,#0f2029 100%);
-    border:.45cqw solid rgba(184,214,229,.4);
-    box-shadow:0 0 1cqw rgba(159,228,255,.45), inset 0 -.35cqw .7cqw rgba(0,0,0,.55);
+    width:12%;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 40% 34%,#cdd9e0 0%,#5f727c 46%,#1a262d 100%);
+    border:.3cqw solid rgba(150,178,192,.28);
+    box-shadow:inset 0 -.3cqw .6cqw rgba(0,0,0,.6);
   }
   .cap{
     position:absolute;left:50%;translate:-50% 0;white-space:nowrap;
     letter-spacing:.2em;text-transform:uppercase;font-weight:500;
   }
-  .cap.t{top:24%;font-size:7.5cqw;color:rgba(198,240,255,.8);text-shadow:0 0 .5cqw rgba(120,200,255,.3)}
+  .cap.t{top:24%;font-size:7cqw;color:rgba(190,208,220,.66);text-shadow:none}
   .cap.b{display:none}
 
   /* 值弧：沿刻度从起点填充到当前值——豪华数字仪表的招牌元素 */
-  .arc-track{fill:none;stroke:rgba(150,215,245,.08);stroke-width:3.4;stroke-linecap:round}
+  .arc-track{fill:none;stroke:rgba(160,196,214,.07);stroke-width:3.4;stroke-linecap:round}
   /* 值弧每帧更新 strokeDasharray：绝不加 filter（否则每帧重栅格化滤镜=掉帧元凶），
-     发光交给静态的 .ring 与警戒带承担 */
+     发光交给静态的 .ring 与警戒带承担。
+     层次策略：外围表默认用安静钢灰，仅性能核心（中央车速 + 转速）用 JDM 红。 */
+  /* 活动值弧：一律用可读的冷白——始终清晰，且与红线区形成对比。
+     红色是危险信号，只留给红线区（.hot），加速到顶扫进红区时弧才转红=戏剧性对比 */
   .arc-val{
-    fill:none;stroke:var(--glow);stroke-width:3.6;stroke-linecap:round;
-    will-change:stroke-dasharray;
+    fill:none;stroke:rgba(224,236,244,.9);stroke-width:3.6;stroke-linecap:round;
   }
+  /* 值弧独立合成层：translateZ 提升到自己的图层，strokeDasharray 每帧变化
+     只重绘本层（2 条路径），不会波及下方的静态刻度层 */
+  .arc-layer{transform:translateZ(0);will-change:transform;pointer-events:none}
   .arc-val.amber{stroke:var(--amber)}
   .arc-val.hot{stroke:var(--warn)}
   .gauge.sm .arc-track,.gauge.sm .arc-val{stroke-width:4}
@@ -137,24 +149,23 @@
     border-radius:6cqw;
     background:radial-gradient(120% 150% at 50% 0%,rgba(0,0,0,.5),rgba(0,0,0,0) 74%);
     box-shadow:inset 0 .5cqw 1cqw rgba(0,0,0,.55), inset 0 -.32cqw .65cqw rgba(150,210,245,.07);
+    /* 隔离读数区重绘：数字每帧变化不再触发外层重排/重绘 */
+    contain:layout paint;
   }
   /* .num 以数字为中心，单位绝对定位到右侧，不影响数字居中 */
   .readout .num{position:relative;display:inline-block}
   .readout b{
-    display:block;font-size:12cqw;font-weight:500;letter-spacing:.01em;
-    font-variant-numeric:tabular-nums;
-    background:linear-gradient(180deg,#ffffff 0%,#e4f5ff 42%,#8ec3e0 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 .12cqw .22cqw rgba(0,0,0,.55));
+    display:block;font-size:12cqw;font-weight:400;letter-spacing:.005em;
+    font-variant-numeric:tabular-nums;color:var(--fg);
   }
-  /* 单位堆叠在数字正下方，独占一行：数字永远居中，单位不再挤压/溢出 */
+  /* 单位堆叠在数字正下方，独占一行：数字永远居中，单位不再������/溢出 */
   .readout i{
     display:block;margin-top:.5cqw;
     font-size:2.9cqw;font-style:normal;font-weight:600;line-height:1;
     color:rgba(184,222,250,.55);letter-spacing:.22em;text-transform:uppercase;
   }
 
-  .gauge.sm .ring{inset:6%;border-width:2cqw}
+  .gauge.sm .ring{inset:9%;border-width:.3cqw}
   .gauge.sm .cap.t{top:22%;font-size:11cqw}
   .gauge.sm .needle{height:36%}
   .gauge.sm .readout{top:67%;gap:.8cqw;padding:1.1cqw 3cqw}
@@ -163,39 +174,40 @@
 
   /* ── 中央车速表：双环 + 贯穿式指针 ── */
   .main{z-index:3}
-  .main .face{background:radial-gradient(circle at 50% 38%,#0a1c28 0%,#050d15 58%,#01060b 100%)}
+  .main .face{background:radial-gradient(circle at 50% 38%,#140a08 0%,#0a0605 58%,#030202 100%)}
   .main .halo{
-    position:absolute;inset:-2.5%;border-radius:50%;
-    border:1.5cqw solid rgba(172,232,255,.9);
-    box-shadow:0 0 10cqw rgba(120,210,255,.5), inset 0 0 8cqw rgba(120,210,255,.28);
+    position:absolute;inset:-1.5%;border-radius:50%;
+    border:.3cqw solid rgba(255,80,56,.5);
+    box-shadow:0 0 4cqw rgba(255,64,38,.26);
   }
   .main .inner{
     position:absolute;inset:24%;border-radius:50%;
-    border:.7cqw solid rgba(172,232,255,.8);
-    background:radial-gradient(circle at 50% 38%,rgba(9,28,40,.9),rgba(1,5,10,.96));
-    box-shadow:inset 0 0 8cqw rgba(0,0,0,.92), 0 0 3cqw rgba(120,210,255,.25);
+    border:.16cqw solid rgba(255,120,96,.2);
+    background:radial-gradient(circle at 50% 38%,rgba(22,10,8,.82),rgba(4,2,2,.96));
+    box-shadow:inset 0 0 8cqw rgba(0,0,0,.9);
   }
+  /* JDM 红针：白刃 + 红根，指尖冷白确保读数清晰，根部暖红呼应主色 */
   .main .needle{
     width:2.6cqw;height:40%;transform-origin:50% 100%;translate:-50% -100%;
-    background:linear-gradient(to top,rgba(207,234,255,.15),#cfeaff 30%,#fff);
+    background:linear-gradient(to top,#ff3822 0%,#ff6a4a 22%,#ffd9cf 62%,#fff 100%);
   }
   .main .hub{width:8%}
   /* 中央车速读数：上移进内环，成为视觉主角；嵌入式凹窗与小表一致 */
   .main .readout{top:63.5%;gap:.9cqw;padding:1.8cqw 5cqw;border-radius:9cqw}
   .main .readout b{font-size:11cqw;font-weight:500}
-  .main .readout i{font-size:2.3cqw;margin-top:.6cqw;letter-spacing:.24em;color:rgba(184,222,250,.5)}
+  .main .readout i{font-size:2.3cqw;margin-top:.6cqw;letter-spacing:.24em;color:rgba(210,220,226,.5)}
   .main .arc-track,.main .arc-val{stroke-width:2.4}
 
-  .tick-num{fill:rgba(226,246,255,.92);font-size:11px;text-anchor:middle;dominant-baseline:middle}
-  .tick-num.sm{font-size:9px;fill:rgba(200,235,255,.72)}
+  .tick-num{fill:rgba(220,230,238,.9);font-size:11px;text-anchor:middle;dominant-baseline:middle}
+  .tick-num.sm{font-size:9px;fill:rgba(160,182,196,.7)}
 
   /* ── OBD 实时数据卡 ── */
   .card{
     position:absolute;translate:-50% -50%;width:19.7%;top:67.9%;
-    border:.09cqw solid rgba(159,228,255,.2);
+    border:.08cqw solid rgba(160,196,214,.12);
     border-radius:1cqw;
-    background:linear-gradient(160deg,rgba(11,27,39,.72),rgba(2,7,12,.86));
-    box-shadow:0 .35cqw 1.8cqw rgba(0,0,0,.55), inset 0 0 1.4cqw rgba(120,200,255,.05);
+    background:linear-gradient(160deg,rgba(12,20,27,.7),rgba(2,6,10,.85));
+    box-shadow:0 .35cqw 1.8cqw rgba(0,0,0,.5);
     padding:1cqw 1.1cqw 1.05cqw;
   }
   .card.left{left:26.3%}
@@ -203,7 +215,7 @@
   .card h4{
     position:relative;text-align:center;text-transform:uppercase;
     font-size:.9cqw;font-weight:500;letter-spacing:.36em;
-    color:rgba(174,220,255,.62);padding-bottom:.75cqw;margin-bottom:.85cqw;
+    color:rgba(190,208,220,.55);padding-bottom:.75cqw;margin-bottom:.85cqw;
   }
   .card h4::after{
     content:"";position:absolute;left:50%;bottom:0;translate:-50% 0;width:32%;height:1px;
@@ -216,8 +228,8 @@
     background:linear-gradient(180deg,transparent,rgba(150,215,255,.2),transparent);
   }
   .stats3 .val{
-    font-size:2cqw;font-weight:300;line-height:1;color:#f2fbff;
-    font-variant-numeric:tabular-nums;text-shadow:0 0 .9cqw rgba(150,215,255,.4);
+    font-size:2cqw;font-weight:300;line-height:1;color:var(--fg);
+    font-variant-numeric:tabular-nums;
   }
   .stats3 .val u{
     font-size:.82cqw;font-weight:600;text-decoration:none;
@@ -238,18 +250,17 @@
     position:absolute;left:19.1%;top:71.8%;width:61.8%;height:9%;
     overflow:visible;fill:none;
   }
-  .wing path{stroke:rgba(159,228,255,.5);stroke-width:.8;filter:drop-shadow(0 0 3px rgba(159,228,255,.55))}
+  .wing path{stroke:rgba(160,196,214,.28);stroke-width:.6}
   .sweep{
-    position:absolute;left:49.6%;top:80.9%;translate:-50% -50%;width:22.4%;height:1.9cqw;
-    background:radial-gradient(closest-side,rgba(150,220,255,.55),transparent 76%);
-    filter:blur(.26cqw);
+    position:absolute;left:49.6%;top:80.9%;translate:-50% -50%;width:22.4%;height:1.6cqw;
+    background:radial-gradient(closest-side,rgba(255,72,44,.22),transparent 76%);
   }
   .scale{
     position:absolute;left:49.6%;top:84%;translate:-50% -50%;width:30.3%;
     display:flex;align-items:flex-end;justify-content:space-between;height:1.2cqw;
   }
-  .scale i{width:.11cqw;height:45%;background:rgba(159,228,255,.5)}
-  .scale i:nth-child(5n+1){height:100%;background:rgba(200,240,255,.85)}
+  .scale i{width:.1cqw;height:45%;background:rgba(160,196,214,.28)}
+  .scale i:nth-child(5n+1){height:100%;background:rgba(200,222,236,.55)}
 
   /* 底部读数 */
   .bar{
@@ -257,26 +268,26 @@
     display:flex;align-items:baseline;justify-content:space-between;
   }
   .stat{display:flex;align-items:baseline;gap:.26cqw;white-space:nowrap}
-  .stat b{font-size:2.4cqw;font-weight:400;line-height:1;color:#f4fcff;text-shadow:0 0 1.1cqw rgba(159,228,255,.75)}
+  .stat b{font-size:2.4cqw;font-weight:400;line-height:1;color:var(--fg)}
   .stat.s b{font-size:1.55cqw}
-  .stat i{font-size:.95cqw;font-style:normal;color:rgba(159,228,255,.62)}
+  .stat i{font-size:.95cqw;font-style:normal;color:rgba(190,208,220,.55)}
   .lamps{display:flex;gap:.55cqw;align-self:center}
   .lamps span{
     width:1.65cqw;height:1.65cqw;border-radius:.22cqw;flex:none;
-    border:.08cqw solid rgba(159,228,255,.4);
+    border:.08cqw solid rgba(160,196,214,.28);
     display:grid;place-items:center;font-size:.7cqw;
-    color:rgba(200,240,255,.64);
+    color:rgba(190,208,220,.5);
   }
-  .lamps span.on{border-color:var(--warn);color:var(--warn);box-shadow:0 0 .8cqw rgba(255,90,43,.45)}
+  .lamps span.on{border-color:var(--warn);color:var(--warn)}
 
   /* ── 细小���位标记：模拟原图里那些看不清的微型标签 ── */
   .micro{
     position:absolute;translate:-50% -50%;white-space:nowrap;
     font-size:.82cqw;letter-spacing:.2em;line-height:1.45;text-align:center;
-    color:rgba(159,228,255,.34);text-shadow:0 0 .6cqw rgba(120,200,255,.3);
+    color:rgba(160,196,214,.3);
   }
-  .micro em{display:block;font-style:normal;font-size:.68cqw;letter-spacing:.32em;color:rgba(159,228,255,.24)}
-  .micro.dots{letter-spacing:.34em;color:rgba(159,228,255,.26)}
+  .micro em{display:block;font-style:normal;font-size:.68cqw;letter-spacing:.32em;color:rgba(160,196,214,.2)}
+  .micro.dots{letter-spacing:.34em;color:rgba(160,196,214,.22)}
   @media (prefers-reduced-motion:reduce){.needle{transition:none}}
 </style>
 </head>
@@ -351,7 +362,7 @@
       const r2=R-(isMajor?14:8);
       const red=(redFrom!==null&&f>=redFrom)||(redTo!==null&&f<=redTo);
       const amber=!red&&warnFrom!==null&&f>=warnFrom;
-      const col=red?'#ff2a35':amber?'#ffb020':(isMajor?'rgba(244,253,255,.98)':'rgba(150,215,245,.42)');
+      const col=red?'#ff2233':amber?'#f2a83a':(isMajor?'rgba(234,242,247,.95)':'rgba(125,147,161,.4)');
       const l=document.createElementNS(NS,'line');
       l.setAttribute('x1',(cx+R*Math.cos(a)).toFixed(2));
       l.setAttribute('y1',(cy+R*Math.sin(a)).toFixed(2));
@@ -389,11 +400,19 @@
   }
   function drawArc(svg,{start=135,sweep=270,f=0,redFrom=null,warnFrom=null}={}){
     const r=95,d=arcPath(r,start,start+sweep);
+    /* 关键优化：值弧放进独立的 SVG 图层（被 CSS 提升为独立合成层），
+       每帧仅改这一层的 2 条路径，静态刻度/数字/警戒弧所在的 SVG 永不重绘。
+       这消除了“改一条弧却重绘 40+ 条刻度线 + 滤镜”的每帧开销。 */
+    const layer=document.createElementNS(NS,'svg');
+    layer.setAttribute('viewBox','0 0 200 200');
+    layer.setAttribute('class','arc-layer');
+    layer.setAttribute('aria-hidden','true');
     const track=document.createElementNS(NS,'path');
     track.setAttribute('class','arc-track');track.setAttribute('d',d);
     const val=document.createElementNS(NS,'path');
     val.setAttribute('class','arc-val');val.setAttribute('d',d);val.setAttribute('pathLength','100');
-    svg.appendChild(track);svg.appendChild(val);
+    layer.appendChild(track);layer.appendChild(val);
+    svg.insertAdjacentElement('afterend',layer);   // 紧贴静态刻度 SVG 之上，保持原有层叠顺序
     let lastDash='',lastState='';
     const set=v=>{
       const dash=`${(Math.max(0,Math.min(1,v))*100).toFixed(1)} 100`;
@@ -411,7 +430,7 @@
   const defs=[
     /* 左侧三块 */
     {key:'oilTemp', d:15.79,cx:3.95, cy:50.4,label:'油温',sub:'oil temp',  val:.34,major:8,warnFrom:.74,redFrom:.85,max:150,unit:'°C',dec:0},
-    {key:'rpm',     d:17.37,cx:20.39,cy:38.9,label:'转速',sub:'x1000 rpm', val:.3, major:8,numbers:true,step:1,warnFrom:.7,redFrom:.8,max:8000,unit:'rpm',dec:0},
+    {key:'rpm',     d:17.37,cx:20.39,cy:38.9,label:'转速',sub:'x1000 rpm', val:.3, major:8,numbers:true,step:1,warnFrom:.7,redFrom:.8,max:8000,unit:'rpm',dec:0,primary:true},
     {key:'coolant', d:15.79,cx:7.24, cy:84.0,label:'水温',sub:'coolant',   val:.6, major:8,warnFrom:.72,redFrom:.82,max:120,unit:'°C',dec:0},
     /* 中央上方两块小表 */
     {key:'fuel',    d:9.47, cx:37.9, cy:27.5,label:'油量',sub:'fuel',      val:.72,major:6,sm:true,redTo:.15,max:100,unit:'%',dec:0},
@@ -430,7 +449,7 @@
   const gauges=[];
   defs.forEach(g=>{
     const el=document.createElement('section');
-    el.className='gauge'+(g.sm?' sm':'');
+    el.className='gauge'+(g.sm?' sm':'')+(g.primary?' primary':'');
     el.style.cssText=`width:${g.d}%;left:${g.cx}%;top:${g.cy}%`;
     el.setAttribute('aria-label',g.label);
     el.innerHTML=
@@ -444,7 +463,7 @@
       '</div></div>';
     host.appendChild(el);
     const svg=el.querySelector('svg');
-    if(g.warnFrom!=null&&g.redFrom!=null) drawZone(svg,{from:g.warnFrom,to:g.redFrom,kind:'amber'});
+    /* 去掉琥珀过渡弧，只保留红线区——JDM 单色克制：满屏只有一种警示色 */
     if(g.redFrom!=null) drawZone(svg,{from:g.redFrom,to:1,kind:'red'});
     if(g.redTo!=null)   drawZone(svg,{from:0,to:g.redTo,kind:'red'});
     drawTicks(svg,{major:g.major,minor:5,numbers:!!g.numbers,step:g.step||1,redFrom:g.redFrom??null,redTo:g.redTo??null,warnFrom:g.warnFrom??null});
@@ -524,8 +543,8 @@
   /* ── 加速拉升仿真 ──
      一次完整加速：车速 0→最高速；转速随挡位锯齿攀升，到红线换挡回落再拉升；
      涡轮/负荷/进气量与油门、转速同源联动；到顶后收油回落到 0，循环往复。 */
-  const vMax=240, REDLINE=6800, IDLE=1100, SMAX=280;
-  const gears=[0,46,86,132,186,240];           // 各挡速度上限，制造转速锯齿
+  const vMax=280, REDLINE=6800, IDLE=1100, SMAX=280;   // 峰值拉满至表盘满量程 280
+  const gears=[0,55,105,160,220,280];          // 各挡速度上限重新标定到 280，制造转速锯齿
   const CYCLE={accel:8.5,hold:1.0,reset:1.9};
   const cycleLen=CYCLE.accel+CYCLE.hold+CYCLE.reset;
   let oilPress=3.0, fuelPct=72, oilT=74, coolT=72, intakeT=30;
@@ -547,15 +566,17 @@
 
   /* 文本仅在“显示值真正变化”时写入 DOM——渐变裁剪文字的重绘很贵，
      每帧无脑写 textContent 是掉帧另一主因；缓存上次字符串即可大幅降重绘 */
-  let lastSpeedTxt='';
+  let lastSpeedTxt='',lastMainRot='';
   const mainNeedleTo=v01=>{
     const sv=String(Math.round(SMAX*clamp01(v01)));
     if(sv!==lastSpeedTxt){mainReadout.textContent=sv;barSpeed.textContent=sv;lastSpeedTxt=sv;}
-    mainNeedle.style.rotate=angle(v01,130,280).toFixed(1)+'deg';
+    const rot=angle(v01,130,280).toFixed(1)+'deg';
+    if(rot!==lastMainRot){mainNeedle.style.rotate=rot;lastMainRot=rot;}  // 稳定时不重复写入，减少样式重算
     setMainArc(v01);
   };
   const renderGauge=g=>{
-    g.needle.style.rotate=angle(g.disp).toFixed(1)+'deg';
+    const rot=angle(g.disp).toFixed(1)+'deg';
+    if(rot!==g.lastRot){g.needle.style.rotate=rot;g.lastRot=rot;}        // 同上：仅在角度变化时写入
     const txt=fmtVal(g.cfg,g.disp);
     if(txt!==g.lastText){g.out.textContent=txt;g.lastText=txt;}
     g.setArc(g.disp);
@@ -564,9 +585,9 @@
   const setObd=(o,v)=>{o.disp=v;const t=o.fmt(v);if(t!==o.lastText){o.el.textContent=t;o.lastText=t;}};
 
   /* ── 单帧循环：先播开机扫针自检，再进入加速循环 ──
-     扫针改为慢速正弦来回扫（cycles 个来回）：正弦在两端天然减速，
-     指针平滑掠过满量程后即回落，绝不在最大刻度停顿。 */
-  const SWEEP={dur:5.4,cycles:2};
+     扫针只做一次来回（cycles:1）：正弦在两端天然减速，
+     指针平滑掠过满量程后即回落，绝不在最大刻度停顿，也不会重复扫描。 */
+  const SWEEP={dur:6.9,cycles:1};
   const obdMax=[100,100,60,0,40,20];
   let mode='intro',introT=0,simT=0,speedDisp=0,last=performance.now();
 
@@ -616,8 +637,10 @@
     obdState[5].target=3+st.thr*(st.rpm/REDLINE)*26;     // 进气量随油门·转速
     obdState.forEach(o=>{
       o.disp=near(o.disp,o.target)?o.target:lerp(o.disp,o.target);
-      o.el.textContent=o.fmt(o.disp);
-      o.cell.classList.toggle('hot',o.warn(o.disp));
+      const t=o.fmt(o.disp);
+      if(t!==o.lastText){o.el.textContent=t;o.lastText=t;}              // 仅在文本变化时写入
+      const hot=o.warn(o.disp);
+      if(hot!==o.lastHot){o.cell.classList.toggle('hot',hot);o.lastHot=hot;}
     });
 
     requestAnimationFrame(loop);

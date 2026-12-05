@@ -24,6 +24,10 @@ pnpm build
 pnpm start
 ```
 
+## 部署
+
+Vercel 导入仓库即可（自动识别 Next.js）；其他平台执行 `pnpm build` 后启动 `pnpm start`。
+
 ## 结构
 
 ```
